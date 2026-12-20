@@ -18,12 +18,12 @@ function fixture(hash='',install=true){
 {
  const f=fixture('#/outfits/o1'),{ctx,state,scratch,saved,win,hist}=f;
  win.ClosetLintRoutes.ready();assert.equal(state.editingOutfit,undefined,'deep link waits for storage');f.ready();
- assert.equal(ctx.document.title,'Dinner · Closet Lint');
+ assert.equal(ctx.document.title,'Dinner · eCloset');
  assert.equal(state.tab,'saved');assert.equal(state.ofPreview,'o1');assert.equal(state.board,scratch);assert.equal(f.writes.length,0,'preview never writes the board');assert.equal(f.prompts.length,0,'preview does not ask to discard work');
  state.board.pieces[0].x=99;const edited=state.board;ctx.openEdit({id:'b'});assert.equal(win.location.hash,'#/pieces/b');assert.equal(f.prompts.length,0,'piece can open over unsaved outfit');
- assert.equal(ctx.document.title,'Piece · Closet Lint');
+ assert.equal(ctx.document.title,'Piece · eCloset');
  hist.back();assert.equal(win.location.hash,'#/outfits/o1');assert.equal(state.board,edited);assert.equal(state.board.pieces[0].x,99,'Back closes piece without discarding outfit edits');assert.equal(f.prompts.length,0);
- assert.equal(ctx.document.title,'Dinner · Closet Lint');
+ assert.equal(ctx.document.title,'Dinner · eCloset');
  hist.forward();f.node('dlg').fields[0].value='Edited piece';f.setAllow(false);hist.back();assert.equal(win.location.hash,'#/pieces/b');assert.equal(f.node('dlg').open,true);assert.equal(state.board,edited);
  f.setAllow(true);hist.back();assert.equal(state.board,edited);f.setAllow(false);ctx.setTab('all');assert.equal(state.board,edited,'ordinary navigation preserves the current outfit draft');
  f.setAllow(true);ctx.setTab('outfits');assert.equal(win.location.hash,'#/board');assert.equal(state.board,edited);assert.equal(saved.pieces[0].x,5);assert.equal(f.writes.length,0,'navigation and modal close only repaint');ctx.persistBoard();assert.equal(f.writes.at(-1).id,null,'autosave preserves the original draft while viewing saved outfits');
@@ -124,7 +124,7 @@ console.log('Public Sky alias: default landing, normal-view URLs, Back/Forward, 
 }
 
 {
- const f=fixture('#/oracle'),{ctx,state,win,hist}=f;f.ready();assert.equal(state.tab,'oracle');assert.equal(ctx.document.title,'Closet Oracle · Closet Lint');assert.equal(f.node('view-closet').classList.contains('hide'),true);assert.equal(f.node('view-oracle').classList.contains('hide'),false);
+ const f=fixture('#/oracle'),{ctx,state,win,hist}=f;f.ready();assert.equal(state.tab,'oracle');assert.equal(ctx.document.title,'Closet Oracle · eCloset');assert.equal(f.node('view-closet').classList.contains('hide'),true);assert.equal(f.node('view-oracle').classList.contains('hide'),false);
  ctx.oracleSession.question='Synthetic question';ctx.setTab('all');assert.equal(win.location.hash,'#/closet');assert.equal(f.node('view-oracle').classList.contains('hide'),true);hist.back();assert.equal(state.tab,'oracle');assert.equal(ctx.oracleSession.question,'Synthetic question');hist.forward();assert.equal(state.tab,'all');
  ctx.setTab('oracle');ctx.oracleSession.busy=true;ctx.oracleMessage=()=>{};assert.equal(ctx.setTab('lab'),false,'non-cancellable summary download protects navigation');assert.equal(state.tab,'oracle');ctx.oracleSession.busy=false;ctx.setTab('lab');assert.equal(state.tab,'lab');
  console.log('Oracle page routing: direct link, title, primary views, Back/Forward, retained question, and active-download navigation guard pass.');

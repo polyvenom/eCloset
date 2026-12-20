@@ -1,3 +1,9 @@
+# eCloset
+
+eCloset is a home-server build of [Closet Lint](https://github.com/stephthegeek/closetlint) with name + PIN sign-in, home-screen install on iPhone, GPU background removal, and nightly backups. Setup: [server/README.md](server/README.md). Everything below is the original Closet Lint README.
+
+---
+
 # Closet Lint
 
 **A wardrobe goblin who lives in your closet and knows where everything is.**

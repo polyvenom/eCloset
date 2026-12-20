@@ -8,7 +8,7 @@ function batchDraftDatabase(){
     var request=window.indexedDB.open('closetlint.batch-drafts.v1',1);
     request.onupgradeneeded=function(){request.result.createObjectStore('drafts')};
     request.onsuccess=function(){resolve(request.result)};request.onerror=function(){reject(request.error)};
-    request.onblocked=function(){reject(new Error('Close older Closet Lint tabs to enable draft storage.'))};
+    request.onblocked=function(){reject(new Error('Close older eCloset tabs to enable draft storage.'))};
   }).catch(function(e){batchDraftDB=null;throw e});return batchDraftDB;
 }
 async function batchDraftRead(kind){

@@ -56,3 +56,6 @@ outputs/
 
 # Project social sharing artwork.
 !app/assets/social/sky-opengraph.png
+
+# eCloset home-screen icons
+!server/public/*.png

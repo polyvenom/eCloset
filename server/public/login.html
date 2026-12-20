@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>eCloset</title>
+<link rel="manifest" href="/ecloset/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/ecloset/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="eCloset">
+<link rel="stylesheet" href="/ecloset/login.css">
+</head>
+<body>
+<main>
+  <img src="/ecloset/icon-192.png" alt="" width="96" height="96">
+  <h1>eCloset</h1>
+  <form id="form" autocomplete="on">
+    <label>Name <input id="name" name="username" autocomplete="username" autocapitalize="none" required maxlength="24"></label>
+    <label>PIN <input id="pin" name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="current-password" required></label>
+    <label id="codeRow" hidden>Household code <input id="code" autocapitalize="characters" maxlength="16"></label>
+    <p id="msg" role="alert"></p>
+    <button id="go" type="submit">Sign in</button>
+  </form>
+  <button id="toggle" class="link" type="button">New here? Create an account</button>
+</main>
+<script src="/ecloset/login.js"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@ for(const width of (process.env.PROFILE_REVIEW_FULL?[320,390,1366]:[390]))for(co
  add(id+' calendar uses shared export icon',await page.getByRole('button',{name:'Export month as an image',exact:true}).locator('.image-export-icon').count()===1);
  await page.evaluate(()=>{window.exportText=[];const original=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(...args){window.exportText.push({text:args[0],x:args[1],y:args[2],maxWidth:args[3],height:this.canvas.height});return original.apply(this,args)}});
  const exportDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Export month as an image',exact:true}).click();const exported=await exportDownload;await exported.saveAs(path.join(out,id+'-month.png'));
- const exportText=await page.evaluate(()=>window.exportText);add(id+' image has closet title and separate credit',exportText[0].text==='Marigold’s closet'&&exportText.some(x=>x.text==='Closet Lint · My almanac')&&exportText.every(x=>x.y<x.height));
+ const exportText=await page.evaluate(()=>window.exportText);add(id+' image has closet title and separate credit',exportText[0].text==='Marigold’s closet'&&exportText.some(x=>x.text==='eCloset · My almanac')&&exportText.every(x=>x.y<x.height));
 
  add(id+' future legend marker is visible',await page.locator('.almanac-legend .future').evaluate(n=>getComputedStyle(n).opacity==='1'));
  add(id+' logged swatch contains a color',await page.locator('.almanac-grid .logged').evaluate(n=>!!n.style.background));add(id+' calendar fits',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

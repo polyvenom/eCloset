@@ -274,7 +274,7 @@ var ClosetLintSkyUI=(function(){
     var theme={background:value('--bg','#101611'),ink:value('--ink','#e8e7d9'),muted:value('--ink2','#a0ad9f'),line:value('--line','#435548'),accent:value('--sel','#c7acee'),mint:value('--mint',value('--ink2','#a0ad9f')),display:value('--display','sans-serif'),body:value('--body','sans-serif'),mono:value('--mono','monospace')};
     var tall=shape==='story',W=1080,H=tall?1920:1080;canvas.width=W;canvas.height=H;
     var ctx=canvas.getContext('2d'),result=model(),graph=shareGraph(result),original=points();
-    var identity=state.profile&&state.profile.wardrobeIdentity,site=String(identity&&identity.name||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,100)||'Closet Lint';
+    var identity=state.profile&&state.profile.wardrobeIdentity,site=String(identity&&identity.name||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,100)||'eCloset';
     function font(size,family,weight){ctx.font=(weight?weight+' ':'')+size+'px '+family}
     function wrap(text,size,family,width,weight){font(size,family,weight);var lines=[''];Array.from(String(text)).forEach(function(char){var i=lines.length-1,next=lines[i]+char;if(ctx.measureText(next).width>width&&lines[i]){var split=lines[i].lastIndexOf(' ');if(split>0){var rest=lines[i].slice(split+1);lines[i]=lines[i].slice(0,split);lines.push(rest+char)}else lines.push(char)}else lines[i]=next});return lines.map(function(line){return line.trim()}).filter(Boolean)}
     function fit(text,size,min,family,width,maxLines,weight){var lines=wrap(text,size,family,width,weight);while(lines.length>maxLines&&size>min){size-=1;lines=wrap(text,size,family,width,weight)}return {lines:lines,size:size}}

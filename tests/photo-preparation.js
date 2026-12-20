@@ -129,7 +129,7 @@ const turn=()=>new Promise(setImmediate);
   selector=find(current,n=>n['aria-label']==='Assistant workflow');selector.value='local';selector.events.change();
   assert(find(current,n=>n.text==='Checking installation…'));find(current,n=>n.text==='Close').click();resolveAccess({instance:'status-test',computer:'test-laptop',verified:true});await turn();assert.equal(current.isConnected,false,'late checks do not reopen a closed form');
   delete rt.oracleAccess;k.openPhotoPreparation(['one']);await turn();
-  assert(find(current,n=>n.text&&n.text.includes('Update Closet Lint to enable this check.')));assert.equal(find(current,n=>n.text==='Prepare assistant request').disabled,false,'missing status support leaves the photo workflow usable');
+  assert(find(current,n=>n.text&&n.text.includes('Update eCloset to enable this check.')));assert.equal(find(current,n=>n.text==='Prepare assistant request').disabled,false,'missing status support leaves the photo workflow usable');
   console.log('Photo installation status: verified/unverified/error/mismatch, retry, retained edits, workflow changes, closed forms, and older runtime fallback pass.');
  }
 })().catch(e=>{console.error(e);process.exit(1)});

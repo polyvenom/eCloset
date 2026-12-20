@@ -48,7 +48,12 @@ requirements = json.loads(sys.argv[1])
 result = {"python": list(sys.version_info[:3]), "packages": {}}
 for package, module, minimum, maximum in requirements:
     try:
-        version = importlib.metadata.version(package)
+        try:
+            version = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            if package != "onnxruntime":
+                raise
+            version = importlib.metadata.version("onnxruntime-gpu")  # eCloset: GPU build counts too
         numbers = re.match(r"(\\d+)\\.(\\d+)\\.(\\d+)", version)
         if not numbers or not tuple(minimum) <= tuple(map(int, numbers.groups())) < tuple(maximum):
             raise ValueError("installed version " + version + " is outside the supported range")

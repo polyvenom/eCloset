@@ -75,7 +75,7 @@ function installClosetRoutes(){
   function restoreScroll(context){var revision=scrollRevision;requestAnimationFrame(function(){requestAnimationFrame(function(){if(revision!==scrollRevision)return;window.scrollTo(0,context.scroll||0);if($('filters'))$('filters').scrollTop=context.filterScroll||0})})}
   function pageTitle(route){
     var name='Closet';
-    if(route.type==='profile'){var quiz=route.quiz&&typeof ClosetLintComfort!=='undefined'&&ClosetLintComfort.topics.find(function(t){return t.id===route.quiz});document.title=(quiz?quiz.name:'Profile')+' · '+((state.profile.wardrobeIdentity||{}).name||'Closet Lint');return}
+    if(route.type==='profile'){var quiz=route.quiz&&typeof ClosetLintComfort!=='undefined'&&ClosetLintComfort.topics.find(function(t){return t.id===route.quiz});document.title=(quiz?quiz.name:'Profile')+' · '+((state.profile.wardrobeIdentity||{}).name||'eCloset');return}
     if(route.type==='closet')name=({all:'Closet',clothing:'Clothing',accessories:'Accessories',jewelry:'Jewelry',offduty:'Off-duty'})[route.category]||'Closet';
     else if(route.type==='assistant')name='Review product photos';
     else if(route.type==='pieces')name=(byId()[route.id]||{}).name||'Piece';
@@ -84,7 +84,7 @@ function installClosetRoutes(){
     else if(route.type==='sky')name=route.id==='catalog'?'All constellations':'My Style Sky';
     else if(route.type==='trips')name=route.id&&route.id!=='new'?(state.trips[route.id]||{}).name||'Trip':route.id==='new'?'Plan a trip':'Trips';
     else name=({board:'Board',calendar:'Schedule',lab:'Outfit Lab','wishlist-ranking':'Wishlist','buy-check':'Buy check',oracle:'Closet Oracle',sky:'Style constellation',import:'Import pieces','tidy-photos':'Tidy photos','tidy-details':'Tidy titles & tags'})[route.type]||'Closet';
-    document.title=name+' · '+(state.profile&&state.profile.wardrobeIdentity&&String(state.profile.wardrobeIdentity.name||'').trim().slice(0,100)||'Closet Lint');
+    document.title=name+' · '+(state.profile&&state.profile.wardrobeIdentity&&String(state.profile.wardrobeIdentity.name||'').trim().slice(0,100)||'eCloset');
   }
   function routeFromState(){
     if(document.querySelector('.photo-preparation[data-return-request][open]')&&history.current()&&history.current().route.type==='assistant')return history.current().route;
@@ -99,7 +99,7 @@ function installClosetRoutes(){
     return {type:({outfits:'board',saved:'outfits',lab:'lab',wrank:'wishlist-ranking',buy:'buy-check',oracle:'oracle',sky:'sky'})[state.tab]||'closet'};
   }
   function resolve(route){
-    if(!route){toast('That address isn’t a Closet Lint page. Back to the closet.');return {type:'closet',category:'all'}}
+    if(!route){toast('That address isn’t a eCloset page. Back to the closet.');return {type:'closet',category:'all'}}
     if(route.type==='profile'&&route.quiz&&!(typeof ClosetLintComfort!=='undefined'&&ClosetLintComfort.topics.some(function(t){return t.id===route.quiz}))){toast('That quiz is not available. Back to Comfort zone.');return {type:'profile',id:'comfort'}}
     function has(map,id){return Object.prototype.hasOwnProperty.call(map||{},id)}
     var missing=route.type==='pieces'?!has(byId(),route.id):route.type==='outfits'&&route.id?!has(state.outfits,route.id):route.type==='collections'&&route.id?!collectionList().some(function(c){return c.id===route.id}):route.type==='trips'&&route.id&&route.id!=='new'?!has(state.trips,route.id):false;

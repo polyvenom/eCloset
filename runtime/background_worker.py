@@ -113,8 +113,19 @@ def main():
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
     options.inter_op_num_threads = 1
-    session = ort.InferenceSession(str(path), sess_options=options, providers=['CPUExecutionProvider'])
-    mask = infer_mask(original, session, model)
+    mask = None
+    # eCloset: use an NVIDIA GPU when onnxruntime-gpu is installed; any GPU failure falls back to CPU.
+    if 'CUDAExecutionProvider' in ort.get_available_providers() and os.environ.get('ECLOSET_GPU') != '0':
+        try:
+            if hasattr(ort, 'preload_dlls'):
+                ort.preload_dlls()
+            session = ort.InferenceSession(str(path), sess_options=options, providers=['CUDAExecutionProvider'])
+            mask = infer_mask(original, session, model)
+        except Exception:
+            mask = None
+    if mask is None:
+        session = ort.InferenceSession(str(path), sess_options=options, providers=['CPUExecutionProvider'])
+        mask = infer_mask(original, session, model)
     # Retain original RGB and any preexisting transparency; change only alpha.
     original.putalpha(ImageChops.multiply(original.getchannel('A'), mask))
     original.save(sys.argv[2], format='PNG')
