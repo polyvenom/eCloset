@@ -34,43 +34,61 @@ if ($LASTEXITCODE) { throw 'Could not create/verify the wardrobe.' }
 # The task runs as SYSTEM; keep the server's own user able to run imports in the same folders.
 foreach ($d in $Data, $State, $Backups) { icacls $d /grant "${env:USERNAME}:(OI)(CI)F" /T /Q | Out-Null }
 
+Step 'Microsoft Visual C++ runtime (needed by the photo tools)'
+if ((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue).Installed -ne 1) {
+  winget install -e --id Microsoft.VCRedist.2015+.x64 --silent --accept-package-agreements --accept-source-agreements
+} else { Write-Host 'Already installed.' }
+
 Step 'Photo tools + background removal (downloads ~350 MB of models the first time)'
 & $py "$repo\tools\setup_photos.py" --data $Data --background
 if ($LASTEXITCODE) { throw 'Photo setup failed (see message above). Re-run this script to retry.' }
 $tools = Get-Content "$Data\photo-tools.json" -Raw | ConvertFrom-Json
 $vpy = $tools.python
 
-$gpuNote = 'CPU only'
+# Start from the plain CPU runtime every run (also undoes a GPU build left by an earlier run).
+function Use-CpuRuntime {
+  $gpuPkgs = & $vpy -m pip freeze --disable-pip-version-check | Where-Object { $_ -match '^(onnxruntime-gpu|nvidia-[a-z0-9-]+)==' } | ForEach-Object { ($_ -split '==')[0] }
+  if ($gpuPkgs) { & $vpy -m pip uninstall -y -q @gpuPkgs }
+  & $vpy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps "onnxruntime>=1.31,<2"
+}
+function Measure-Worker([string]$gpu) {
+  # Total seconds for both models on a sample photo, or $null if either run fails.
+  $env:U2NET_HOME = $tools.models; $env:ECLOSET_GPU = $gpu
+  $total = 0.0
+  foreach ($model in 'u2net', 'isnet-general-use') {
+    $out = Join-Path $env:TEMP "ecloset-bench-$model.png"
+    Remove-Item $out -ErrorAction SilentlyContinue
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    & $vpy "$repo\runtime\background_worker.py" "$repo\app\assets\demo\01-black-tee.jpg" $out $model 2>$null
+    $ok = ($LASTEXITCODE -eq 0) -and (Test-Path $out)
+    Remove-Item $out -ErrorAction SilentlyContinue
+    if (-not $ok) { return $null }
+    $total += $sw.Elapsed.TotalSeconds
+  }
+  Remove-Item Env:ECLOSET_GPU, Env:U2NET_HOME -ErrorAction SilentlyContinue
+  return $total
+}
+Use-CpuRuntime
+$cpuTime = Measure-Worker '0'
+$gpuNote = 'CPU (' + $(if ($cpuTime) { '{0:N1} s for both test photos' -f $cpuTime } else { 'test run failed' }) + ')'
+
 if (-not $NoGpu -and (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) {
-  Step 'GPU background removal (NVIDIA)'
+  Step 'Trying GPU background removal (NVIDIA) - kept only if it is actually faster'
   & nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
   & $vpy -m pip uninstall -y -q onnxruntime
   & $vpy -m pip install -q --disable-pip-version-check "onnxruntime-gpu[cuda,cudnn]>=1.31,<2"
-  if ($LASTEXITCODE) {
-    Write-Warning 'onnxruntime-gpu would not install; going back to CPU.'
-    & $vpy -m pip install -q --disable-pip-version-check "onnxruntime>=1.31,<2"
+  $installed = ($LASTEXITCODE -eq 0)
+  if ($installed) { & $vpy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps "onnxruntime-gpu>=1.31,<2" }
+  # A GPU that can't start CUDA makes every photo slower (it fails, then falls back), so test the GPU alone.
+  $cudaOk = $installed -and ((& $vpy -c "import onnxruntime as o, sys; getattr(o,'preload_dlls',lambda:None)(); s=o.InferenceSession(sys.argv[1], providers=['CUDAExecutionProvider']); print('CUDAExecutionProvider' in s.get_providers())" (Join-Path $tools.models 'models\u2net\u2net.onnx') 2>$null) -eq 'True')
+  $gpuTime = if ($cudaOk) { Measure-Worker '1' } else { $null }
+  Write-Host ("  CPU: {0}   GPU: {1}" -f $(if ($cpuTime) { '{0:N1} s' -f $cpuTime } else { 'failed' }), $(if ($gpuTime) { '{0:N1} s' -f $gpuTime } elseif ($cudaOk) { 'failed' } else { 'CUDA would not start' }))
+  if ($gpuTime -and (-not $cpuTime -or $gpuTime -lt $cpuTime * 0.9)) {
+    $gpuNote = 'GPU ({0:N1} s vs {1:N1} s on CPU)' -f $gpuTime, $cpuTime
   } else {
-    & $vpy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps "onnxruntime-gpu>=1.31,<2"
+    Write-Host '  GPU is not faster here; keeping the CPU version.'
+    Use-CpuRuntime
   }
-  # Time the real worker on a sample photo, GPU vs CPU.
-  $env:U2NET_HOME = $tools.models
-  $sample = "$repo\app\assets\demo\01-black-tee.jpg"
-  $times = @{}
-  foreach ($mode in 'gpu', 'cpu') {
-    $env:ECLOSET_GPU = $(if ($mode -eq 'cpu') { '0' } else { '1' })
-    foreach ($model in 'u2net', 'isnet-general-use') {
-      $out = Join-Path $env:TEMP "ecloset-$mode-$model.png"
-      $sw = [Diagnostics.Stopwatch]::StartNew()
-      & $vpy "$repo\runtime\background_worker.py" $sample $out $model 2>$null
-      $ok = ($LASTEXITCODE -eq 0) -and (Test-Path $out)
-      $times["$mode $model"] = $(if ($ok) { '{0:N1} s' -f $sw.Elapsed.TotalSeconds } else { 'failed' })
-      Remove-Item $out -ErrorAction SilentlyContinue
-    }
-  }
-  Remove-Item Env:ECLOSET_GPU, Env:U2NET_HOME -ErrorAction SilentlyContinue
-  $times.GetEnumerator() | Sort-Object Name | ForEach-Object { Write-Host ("  {0,-26} {1}" -f $_.Name, $_.Value) }
-  $cuda = & $vpy -c "import onnxruntime as o; getattr(o,'preload_dlls',lambda:None)(); print('CUDAExecutionProvider' in o.get_available_providers())"
-  $gpuNote = "CUDA provider available: $cuda (the worker silently falls back to CPU if the GPU fails)"
 }
 
 Step 'Public address (Tailscale Funnel)'

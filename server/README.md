@@ -28,7 +28,7 @@ The installer:
 1. installs Python 3.13 for all users if it's missing (Node must already be installed),
 2. creates the wardrobe in `C:\homelab\ecloset-data`,
 3. installs the photo tools and both background-removal models,
-4. if an NVIDIA GPU is present, switches to `onnxruntime-gpu` and prints GPU vs CPU timings (if the GPU can't run the models, background removal quietly uses the CPU),
+4. installs the Microsoft Visual C++ runtime if missing; if an NVIDIA GPU is present, times GPU vs CPU and keeps the GPU build only when it is actually faster (older cards such as a GTX 1050 Ti stay on CPU),
 5. writes machine settings to `C:\homelab\ecloset-gate\env.cmd` and registers the `eCloset` startup task (SYSTEM),
 6. runs `tailscale funnel --bg --https=10000 6690`,
 7. prints the address and the household code.
